@@ -1,0 +1,1083 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Номерограм</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .app-container {
+            max-width: 540px;
+            margin: 0 auto;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Переключатель тем */
+        .theme-switcher {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 10000;
+            display: flex;
+            gap: 8px;
+            background: rgba(0,0,0,0.8);
+            padding: 8px;
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .theme-btn {
+            padding: 6px 14px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: monospace;
+            font-size: 11px;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+            .theme-btn.active {
+                transform: scale(1.05);
+                box-shadow: 0 0 10px currentColor;
+            }
+
+        /* ========== PIXEL THEME (Default) ========== */
+        body.pixel {
+            background: #1a1c2e;
+            font-family: 'Courier New', monospace;
+        }
+
+            body.pixel::before {
+                content: "";
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: repeating-linear-gradient(0deg, rgba(0,0,0,0.15) 0px, rgba(0,0,0,0.15) 2px, transparent 2px, transparent 4px);
+                pointer-events: none;
+                z-index: 999;
+            }
+
+            body.pixel .header {
+                background: #0f0f1a;
+                border: 3px solid #2a2a4a;
+                padding: 12px 16px;
+                margin-bottom: 20px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                box-shadow: 5px 5px 0 #0a0a10;
+            }
+
+            body.pixel .logo-text {
+                font-size: 20px;
+                font-weight: bold;
+                color: #5bcefa;
+                text-shadow: 2px 2px 0 #0a0a10;
+                letter-spacing: 2px;
+            }
+
+            body.pixel .card, body.pixel .search-card, body.pixel .result-card {
+                background: #0f0f1a;
+                border: 3px solid #2a2a4a;
+                padding: 20px;
+                margin-bottom: 16px;
+                box-shadow: 6px 6px 0 #0a0a10;
+            }
+
+            body.pixel .btn {
+                background: #1a1a2e;
+                border: 2px solid #2a2a4a;
+                padding: 10px 20px;
+                font-family: monospace;
+                font-weight: bold;
+                color: #5bcefa;
+                cursor: pointer;
+            }
+
+                body.pixel .btn:hover {
+                    background: #2a2a4a;
+                    transform: translate(-1px, -1px);
+                }
+
+            body.pixel .user-info {
+                background: #0a0a10;
+                padding: 4px 8px;
+                border: 2px solid #2a2a4a;
+                font-size: 11px;
+                color: #5bcefa;
+            }
+
+            body.pixel .logout-btn {
+                background: #2a1a2a;
+                border: 2px solid #6a2a4a;
+                color: #fa5b5b;
+                padding: 4px 10px;
+                cursor: pointer;
+                margin-left: 8px;
+            }
+
+            body.pixel .input-group input {
+                width: 100%;
+                background: #0a0a10;
+                border: 2px solid #2a2a4a;
+                padding: 10px;
+                color: #5bcefa;
+                font-family: monospace;
+            }
+
+            body.pixel .plate-number {
+                font-size: 24px;
+                font-weight: bold;
+                color: #5bcefa;
+                background: #0a0a10;
+                padding: 8px 16px;
+                display: inline-block;
+            }
+
+            body.pixel .risk-badge {
+                padding: 4px 10px;
+                font-size: 11px;
+                font-weight: bold;
+            }
+
+                body.pixel .risk-badge.low {
+                    background: #1a2a1a;
+                    color: #5bfa7a;
+                    border: 1px solid #5bfa7a;
+                }
+
+                body.pixel .risk-badge.medium {
+                    background: #2a2a1a;
+                    color: #fad65b;
+                    border: 1px solid #fad65b;
+                }
+
+                body.pixel .risk-badge.high {
+                    background: #2a1a1a;
+                    color: #fa5b5b;
+                    border: 1px solid #fa5b5b;
+                }
+
+            body.pixel .info-row {
+                display: flex;
+                justify-content: space-between;
+                padding: 8px 0;
+                border-bottom: 1px dotted #1a1a2e;
+            }
+
+            body.pixel .info-label {
+                color: #6a6a8a;
+                font-size: 11px;
+            }
+
+            body.pixel .info-value {
+                color: #8a8aaa;
+                font-size: 12px;
+                font-weight: bold;
+            }
+
+            body.pixel .advice-block {
+                background: #0a0a10;
+                padding: 12px;
+                margin-top: 16px;
+                border-left: 4px solid #5bcefa;
+                color: #5bcefa;
+            }
+
+            body.pixel .search-box {
+                display: flex;
+                gap: 10px;
+            }
+
+                body.pixel .search-box input {
+                    flex: 1;
+                    background: #0a0a10;
+                    border: 2px solid #2a2a4a;
+                    padding: 12px;
+                    color: #5bcefa;
+                    font-family: monospace;
+                    font-size: 18px;
+                    text-transform: uppercase;
+                    text-align: center;
+                }
+
+            body.pixel .stats-badge {
+                display: inline-block;
+                background: #0a0a10;
+                padding: 4px 12px;
+                margin-top: 16px;
+                font-size: 10px;
+                color: #6a6a8a;
+                border: 1px solid #2a2a4a;
+            }
+
+            body.pixel .auth-tabs {
+                display: flex;
+                border-bottom: 2px solid #2a2a4a;
+                margin-bottom: 20px;
+            }
+
+            body.pixel .tab-btn {
+                background: #0f0f1a;
+                border: none;
+                padding: 8px 20px;
+                color: #6a6a8a;
+                cursor: pointer;
+                border-right: 2px solid #2a2a4a;
+            }
+
+                body.pixel .tab-btn.active {
+                    background: #2a2a4a;
+                    color: #5bcefa;
+                }
+
+            body.pixel .auth-form {
+                display: none;
+            }
+
+                body.pixel .auth-form.active {
+                    display: block;
+                }
+
+            body.pixel .input-group {
+                margin-bottom: 16px;
+            }
+
+                body.pixel .input-group label {
+                    display: block;
+                    color: #8a8aaa;
+                    font-size: 11px;
+                    margin-bottom: 4px;
+                }
+
+            body.pixel .btn-full {
+                width: 100%;
+            }
+
+            body.pixel .spinner {
+                font-size: 40px;
+                animation: blink 0.8s step-end infinite;
+            }
+
+        @keyframes blink {
+            0%,100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        body.pixel .loading-state, body.pixel .error-state {
+            background: #0f0f1a;
+            border: 3px solid #2a2a4a;
+            padding: 40px;
+            text-align: center;
+        }
+
+        body.pixel .error-icon {
+            font-size: 48px;
+        }
+
+        body.pixel .error-state h3 {
+            color: #fa5b5b;
+            margin: 12px 0;
+        }
+
+        body.pixel .toast-container {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+        }
+
+        body.pixel .toast {
+            background: #0a0a10;
+            border: 2px solid #2a2a4a;
+            padding: 10px 16px;
+            margin: 8px 0;
+            animation: slideUp 0.2s;
+        }
+
+            body.pixel .toast.success {
+                border-color: #5bfa7a;
+                color: #5bfa7a;
+            }
+
+            body.pixel .toast.error {
+                border-color: #fa5b5b;
+                color: #fa5b5b;
+            }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ========== LUNA-84 THEME (Retro Green) ========== */
+        body.luna {
+            background: #0a1a0a;
+            font-family: 'Courier New', monospace;
+        }
+
+            body.luna::before {
+                content: "";
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: repeating-linear-gradient(0deg, rgba(0,255,0,0.05) 0px, rgba(0,255,0,0.05) 2px, transparent 2px, transparent 5px);
+                pointer-events: none;
+            }
+
+            body.luna .header {
+                background: #0a1a0a;
+                border: 1px solid #2aff4a;
+                padding: 12px 16px;
+                margin-bottom: 20px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            body.luna .logo-text {
+                font-size: 20px;
+                font-weight: bold;
+                color: #2aff4a;
+                text-shadow: 0 0 10px #2aff4a;
+                letter-spacing: 2px;
+            }
+
+            body.luna .card, body.luna .search-card, body.luna .result-card {
+                background: #0a1a0a;
+                border: 1px solid #2aff4a;
+                padding: 20px;
+                margin-bottom: 16px;
+            }
+
+            body.luna .btn {
+                background: #0a1a0a;
+                border: 1px solid #2aff4a;
+                padding: 10px 20px;
+                font-family: monospace;
+                font-weight: bold;
+                color: #2aff4a;
+                cursor: pointer;
+            }
+
+                body.luna .btn:hover {
+                    background: #1a3a1a;
+                    box-shadow: 0 0 10px #2aff4a;
+                }
+
+            body.luna .user-info {
+                background: #0a1a0a;
+                border: 1px solid #2aff4a;
+                padding: 4px 8px;
+                font-size: 11px;
+                color: #2aff4a;
+            }
+
+            body.luna .logout-btn {
+                background: #0a1a0a;
+                border: 1px solid #2aff4a;
+                color: #2aff4a;
+                padding: 4px 10px;
+                cursor: pointer;
+                margin-left: 8px;
+            }
+
+            body.luna .input-group input {
+                width: 100%;
+                background: #0a1a0a;
+                border: 1px solid #2aff4a;
+                padding: 10px;
+                color: #2aff4a;
+                font-family: monospace;
+            }
+
+            body.luna .plate-number {
+                font-size: 24px;
+                font-weight: bold;
+                color: #2aff4a;
+                background: #0a1a0a;
+                padding: 8px 16px;
+                display: inline-block;
+                border-left: 3px solid #2aff4a;
+            }
+
+            body.luna .risk-badge {
+                padding: 4px 10px;
+                font-size: 11px;
+                font-weight: bold;
+                border: 1px solid;
+            }
+
+                body.luna .risk-badge.low {
+                    background: #0a2a0a;
+                    color: #6aff8a;
+                    border-color: #2aff4a;
+                }
+
+                body.luna .risk-badge.medium {
+                    background: #2a2a0a;
+                    color: #caff6a;
+                    border-color: #caff6a;
+                }
+
+                body.luna .risk-badge.high {
+                    background: #2a0a0a;
+                    color: #ff6a5a;
+                    border-color: #ff6a5a;
+                }
+
+            body.luna .info-row {
+                display: flex;
+                justify-content: space-between;
+                padding: 8px 0;
+                border-bottom: 1px dotted #2aff4a33;
+            }
+
+            body.luna .info-label {
+                color: #6aaa6a;
+                font-size: 11px;
+            }
+
+            body.luna .info-value {
+                color: #2aff4a;
+                font-size: 12px;
+                font-weight: bold;
+            }
+
+            body.luna .advice-block {
+                background: #0a1a0a;
+                padding: 12px;
+                margin-top: 16px;
+                border-left: 3px solid #2aff4a;
+                color: #6aff8a;
+            }
+
+            body.luna .search-box {
+                display: flex;
+                gap: 10px;
+            }
+
+                body.luna .search-box input {
+                    flex: 1;
+                    background: #0a1a0a;
+                    border: 1px solid #2aff4a;
+                    padding: 12px;
+                    color: #2aff4a;
+                    font-family: monospace;
+                    font-size: 18px;
+                    text-transform: uppercase;
+                    text-align: center;
+                }
+
+            body.luna .stats-badge {
+                display: inline-block;
+                background: #0a1a0a;
+                border: 1px solid #2aff4a;
+                padding: 4px 12px;
+                margin-top: 16px;
+                font-size: 10px;
+                color: #2aff4a;
+            }
+
+            body.luna .auth-tabs {
+                display: flex;
+                border-bottom: 1px solid #2aff4a;
+                margin-bottom: 20px;
+            }
+
+            body.luna .tab-btn {
+                background: #0a1a0a;
+                border: none;
+                padding: 8px 20px;
+                color: #2aff4a;
+                cursor: pointer;
+                border-right: 1px solid #2aff4a;
+            }
+
+                body.luna .tab-btn.active {
+                    background: #0a2a0a;
+                }
+
+            body.luna .auth-form {
+                display: none;
+            }
+
+                body.luna .auth-form.active {
+                    display: block;
+                }
+
+            body.luna .input-group {
+                margin-bottom: 16px;
+            }
+
+                body.luna .input-group label {
+                    display: block;
+                    color: #2aff4a;
+                    font-size: 11px;
+                    margin-bottom: 4px;
+                }
+
+            body.luna .btn-full {
+                width: 100%;
+            }
+
+            body.luna .spinner {
+                font-size: 40px;
+                animation: blink 0.8s step-end infinite;
+            }
+
+            body.luna .loading-state, body.luna .error-state {
+                background: #0a1a0a;
+                border: 1px solid #2aff4a;
+                padding: 40px;
+                text-align: center;
+            }
+
+            body.luna .error-icon {
+                font-size: 48px;
+            }
+
+            body.luna .error-state h3 {
+                color: #ff4a4a;
+                margin: 12px 0;
+            }
+
+            body.luna .toast {
+                background: #0a1a0a;
+                border: 1px solid #2aff4a;
+                padding: 10px 16px;
+                margin: 8px 0;
+                animation: slideUp 0.2s;
+                color: #2aff4a;
+            }
+
+                body.luna .toast.success {
+                    border-color: #2aff4a;
+                }
+
+                body.luna .toast.error {
+                    border-color: #ff4a4a;
+                    color: #ff4a4a;
+                }
+
+        /* ========== TRON THEME (Cyberpunk Neon) ========== */
+        body.tron {
+            background: #0a0f1a;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+            body.tron::before {
+                content: "";
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-image: linear-gradient(rgba(0,170,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(0,170,255,0.08) 1px, transparent 1px);
+                background-size: 30px 30px;
+                pointer-events: none;
+            }
+
+            body.tron .header {
+                background: rgba(10,16,24,0.8);
+                backdrop-filter: blur(4px);
+                border: 1px solid #00aaff;
+                padding: 12px 16px;
+                margin-bottom: 20px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                box-shadow: 0 0 20px rgba(0,170,255,0.3);
+            }
+
+            body.tron .logo-text {
+                font-size: 20px;
+                font-weight: bold;
+                color: #00aaff;
+                text-shadow: 0 0 10px #00aaff;
+                letter-spacing: 2px;
+            }
+
+            body.tron .card, body.tron .search-card, body.tron .result-card {
+                background: rgba(10,16,24,0.8);
+                backdrop-filter: blur(4px);
+                border: 1px solid #00aaff;
+                padding: 20px;
+                margin-bottom: 16px;
+                box-shadow: 0 0 20px rgba(0,170,255,0.2);
+            }
+
+            body.tron .btn {
+                background: rgba(0,20,40,0.8);
+                border: 1px solid #00aaff;
+                padding: 10px 20px;
+                font-family: monospace;
+                font-weight: bold;
+                color: #00aaff;
+                cursor: pointer;
+            }
+
+                body.tron .btn:hover {
+                    background: #00aaff;
+                    color: #0a0f1a;
+                    box-shadow: 0 0 20px #00aaff;
+                }
+
+            body.tron .user-info {
+                background: rgba(0,0,0,0.5);
+                border: 1px solid #00aaff;
+                padding: 4px 8px;
+                font-size: 11px;
+                color: #00aaff;
+            }
+
+            body.tron .logout-btn {
+                background: transparent;
+                border: 1px solid #00aaff;
+                color: #00aaff;
+                padding: 4px 10px;
+                cursor: pointer;
+                margin-left: 8px;
+            }
+
+            body.tron .input-group input {
+                width: 100%;
+                background: rgba(0,0,0,0.5);
+                border: 1px solid #00aaff;
+                padding: 10px;
+                color: #00aaff;
+                font-family: monospace;
+            }
+
+            body.tron .plate-number {
+                font-size: 24px;
+                font-weight: bold;
+                color: #00aaff;
+                background: rgba(0,0,0,0.5);
+                padding: 8px 16px;
+                display: inline-block;
+                text-shadow: 0 0 10px #00aaff;
+            }
+
+            body.tron .risk-badge {
+                padding: 4px 10px;
+                font-size: 11px;
+                font-weight: bold;
+                border: 1px solid;
+            }
+
+                body.tron .risk-badge.low {
+                    background: rgba(0,68,0,0.6);
+                    color: #00ffaa;
+                    border-color: #00ffaa;
+                    box-shadow: 0 0 10px rgba(0,255,170,0.3);
+                }
+
+                body.tron .risk-badge.medium {
+                    background: rgba(68,68,0,0.6);
+                    color: #ffcc00;
+                    border-color: #ffcc00;
+                    box-shadow: 0 0 10px rgba(255,204,0,0.3);
+                }
+
+                body.tron .risk-badge.high {
+                    background: rgba(68,0,0,0.6);
+                    color: #ff4466;
+                    border-color: #ff4466;
+                    box-shadow: 0 0 10px rgba(255,68,102,0.3);
+                }
+
+            body.tron .info-row {
+                display: flex;
+                justify-content: space-between;
+                padding: 8px 0;
+                border-bottom: 1px solid rgba(0,170,255,0.3);
+            }
+
+            body.tron .info-label {
+                color: #88aacc;
+                font-size: 11px;
+            }
+
+            body.tron .info-value {
+                color: #00aaff;
+                font-size: 12px;
+                font-weight: bold;
+            }
+
+            body.tron .advice-block {
+                background: rgba(0,0,0,0.5);
+                padding: 12px;
+                margin-top: 16px;
+                border-left: 4px solid #00aaff;
+                color: #00aaff;
+                box-shadow: 0 0 10px rgba(0,170,255,0.2);
+            }
+
+            body.tron .search-box {
+                display: flex;
+                gap: 10px;
+            }
+
+                body.tron .search-box input {
+                    flex: 1;
+                    background: rgba(0,0,0,0.5);
+                    border: 1px solid #00aaff;
+                    padding: 12px;
+                    color: #00aaff;
+                    font-family: monospace;
+                    font-size: 18px;
+                    text-transform: uppercase;
+                    text-align: center;
+                }
+
+            body.tron .stats-badge {
+                display: inline-block;
+                background: rgba(0,0,0,0.5);
+                border: 1px solid #00aaff;
+                padding: 4px 12px;
+                margin-top: 16px;
+                font-size: 10px;
+                color: #00aaff;
+            }
+
+            body.tron .auth-tabs {
+                display: flex;
+                border-bottom: 1px solid #00aaff;
+                margin-bottom: 20px;
+            }
+
+            body.tron .tab-btn {
+                background: transparent;
+                border: none;
+                padding: 8px 20px;
+                color: #00aaff;
+                cursor: pointer;
+                border-right: 1px solid #00aaff;
+            }
+
+                body.tron .tab-btn.active {
+                    background: #00aaff;
+                    color: #0a0f1a;
+                }
+
+            body.tron .auth-form {
+                display: none;
+            }
+
+                body.tron .auth-form.active {
+                    display: block;
+                }
+
+            body.tron .input-group {
+                margin-bottom: 16px;
+            }
+
+                body.tron .input-group label {
+                    display: block;
+                    color: #00aaff;
+                    font-size: 11px;
+                    margin-bottom: 4px;
+                }
+
+            body.tron .btn-full {
+                width: 100%;
+            }
+
+            body.tron .spinner {
+                font-size: 40px;
+                animation: blink 0.8s step-end infinite;
+            }
+
+            body.tron .loading-state, body.tron .error-state {
+                background: rgba(10,16,24,0.8);
+                border: 1px solid #00aaff;
+                padding: 40px;
+                text-align: center;
+            }
+
+            body.tron .error-icon {
+                font-size: 48px;
+            }
+
+            body.tron .error-state h3 {
+                color: #ff0000;
+                margin: 12px 0;
+                text-shadow: 0 0 10px #ff0000;
+            }
+
+            body.tron .toast {
+                background: rgba(0,0,0,0.9);
+                border: 1px solid #00aaff;
+                padding: 10px 16px;
+                margin: 8px 0;
+                animation: slideUp 0.2s;
+                color: #00aaff;
+                box-shadow: 0 0 10px rgba(0,170,255,0.3);
+            }
+
+                body.tron .toast.success {
+                    border-color: #00ff00;
+                    color: #00ff00;
+                }
+
+                body.tron .toast.error {
+                    border-color: #ff0000;
+                    color: #ff0000;
+                }
+    </style>
+</head>
+<body class="pixel">
+    <!-- Theme Switcher -->
+    <div class="theme-switcher">
+        <button class="theme-btn active" onclick="setTheme('pixel')" style="background:#1a1c2e;color:#5bcefa">🕹️ PIXEL</button>
+        <button class="theme-btn" onclick="setTheme('luna')" style="background:#0a1a0a;color:#2aff4a">📼 ЛУНА-84</button>
+        <button class="theme-btn" onclick="setTheme('tron')" style="background:#0a0f1a;color:#00aaff">💠 ТРОН</button>
+    </div>
+
+    <div class="app-container">
+        <div class="header">
+            <div class="logo">
+                <span class="logo-icon">🚗</span>
+                <span class="logo-text">НОМЕРОГРАМ</span>
+            </div>
+            <div id="headerActions"></div>
+        </div>
+        <div id="authScreen" class="screen">
+            <div class="card">
+                <div class="auth-tabs">
+                    <button class="tab-btn active" data-tab="login">> ВХОД</button>
+                    <button class="tab-btn" data-tab="register">> РЕГИСТР</button>
+                </div>
+                <div id="loginForm" class="auth-form active">
+                    <div class="input-group"><label>EMAIL:</label><input type="email" id="loginEmail" placeholder="test@test.com"></div>
+                    <div class="input-group"><label>PASSWORD:</label><input type="password" id="loginPassword" placeholder="****"></div>
+                    <button class="btn btn-full" id="loginBtn">ВОЙТИ</button>
+                </div>
+                <div id="registerForm" class="auth-form">
+                    <div class="input-group"><label>NAME:</label><input type="text" id="regName" placeholder="IVAN IVANOV"></div>
+                    <div class="input-group"><label>EMAIL:</label><input type="email" id="regEmail" placeholder="user@mail.com"></div>
+                    <div class="input-group"><label>PASSWORD:</label><input type="password" id="regPassword" placeholder="****"></div>
+                    <div class="input-group"><label>CONFIRM:</label><input type="password" id="regPasswordConfirm" placeholder="****"></div>
+                    <button class="btn btn-full" id="registerBtn">СОЗДАТЬ</button>
+                </div>
+            </div>
+        </div>
+        <div id="searchScreen" class="screen hidden">
+            <div class="search-card">
+                <h2 style="margin-bottom:16px;">ПРОВЕРКА АВТО</h2>
+                <div class="search-box">
+                    <input id="plateInput" placeholder="А777АА77" onkeypress="if(event.key==='Enter')checkCar()">
+                    <button class="btn" onclick="checkCar()">ПРОВЕРИТЬ</button>
+                </div>
+                <div id="statsInfo"><span class="stats-badge">[ ЗАГРУЗКА... ]</span></div>
+            </div>
+            <div id="resultContainer" class="hidden">
+                <div class="result-card">
+                    <div class="result-header">
+                        <span class="plate-number" id="resultPlate">---</span>
+                        <span class="risk-badge low" id="riskBadge">НИЗКИЙ РИСК</span>
+                    </div>
+                    <div class="car-info">
+                        <div class="info-row"><span class="info-label">МАРКА:</span><span class="info-value" id="carBrand">---</span></div>
+                        <div class="info-row"><span class="info-label">ГОД:</span><span class="info-value" id="carYear">---</span></div>
+                        <div class="info-row"><span class="info-label">ВЛАДЕЛЬЦЕВ:</span><span class="info-value" id="carOwners">---</span></div>
+                        <div class="info-row"><span class="info-label">ОГРАНИЧЕНИЯ:</span><span class="info-value" id="carRestrictions">---</span></div>
+                        <div class="info-row"><span class="info-label">ДТП:</span><span class="info-value" id="carAccidents">---</span></div>
+                        <div class="info-row"><span class="info-label">ПРОБЕГ:</span><span class="info-value" id="carMileage">---</span></div>
+                    </div>
+                    <div class="advice-block" id="adviceBlock">[ ВВЕДИТЕ НОМЕР ]</div>
+                </div>
+            </div>
+            <div id="loadingState" class="loading-state hidden"><div class="spinner">⏳</div><p>ПРОВЕРКА...</p></div>
+            <div id="errorState" class="error-state hidden"><div class="error-icon">❌</div><h3>НЕ НАЙДЕНО</h3></div>
+        </div>
+        <div id="toastContainer" class="toast-container"></div>
+    </div>
+
+    <script>
+        const API = window.location.origin;
+        let token = localStorage.getItem('token');
+        let user = null;
+
+        // Переключение тем
+        function setTheme(theme) {
+            document.body.className = theme;
+            document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function showToast(msg, type = 'info') {
+            const c = document.getElementById('toastContainer');
+            const t = document.createElement('div');
+            t.className = 'toast ' + type;
+            t.textContent = msg;
+            c.appendChild(t);
+            setTimeout(() => t.remove(), 3000);
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('loginForm').classList.toggle('active', tab === 'login');
+            document.getElementById('registerForm').classList.toggle('active', tab === 'register');
+        }
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        async function login() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            if (!email || !password) { showToast('ВВЕДИТЕ EMAIL И ПАРОЛЬ', 'error'); return; }
+            try {
+                const r = await fetch(API + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
+                const d = await r.json();
+                if (r.ok) {
+                    token = d.token;
+                    localStorage.setItem('token', token);
+                    user = { fullName: d.fullName, email: d.email };
+                    showSearch();
+                    loadStats();
+                    showToast('ДОБРО ПОЖАЛОВАТЬ!', 'success');
+                } else showToast(d.message, 'error');
+            } catch { showToast('ОШИБКА СОЕДИНЕНИЯ', 'error'); }
+        }
+
+        async function register() {
+            const fullName = document.getElementById('regName').value.trim().toUpperCase();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirm = document.getElementById('regPasswordConfirm').value;
+            if (!fullName || !email || !password) { showToast('ЗАПОЛНИТЕ ВСЕ ПОЛЯ', 'error'); return; }
+            if (password !== confirm) { showToast('ПАРОЛИ НЕ СОВПАДАЮТ', 'error'); return; }
+            if (password.length < 4) { showToast('ПАРОЛЬ МИНИМУМ 4 СИМВОЛА', 'error'); return; }
+            try {
+                const r = await fetch(API + '/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fullName, email, password }) });
+                const d = await r.json();
+                if (r.ok) {
+                    token = d.token;
+                    localStorage.setItem('token', token);
+                    user = { fullName: d.fullName, email: d.email };
+                    showSearch();
+                    loadStats();
+                    showToast('РЕГИСТРАЦИЯ УСПЕШНА!', 'success');
+                } else showToast(d.message, 'error');
+            } catch { showToast('ОШИБКА СОЕДИНЕНИЯ', 'error'); }
+        }
+
+        function logout() {
+            token = null;
+            user = null;
+            localStorage.removeItem('token');
+            document.getElementById('authScreen').classList.remove('hidden');
+            document.getElementById('searchScreen').classList.add('hidden');
+            document.getElementById('headerActions').innerHTML = '';
+            showToast('ВЫХОД', 'info');
+        }
+
+        function showSearch() {
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('searchScreen').classList.remove('hidden');
+            if (user) {
+                document.getElementById('headerActions').innerHTML = '<div class="user-info">' + (user.fullName || user.email) + ' <button class="logout-btn" onclick="logout()">ВЫХОД</button></div>';
+            }
+        }
+
+        async function loadStats() {
+            if (!token) return;
+            try {
+                const r = await fetch(API + '/api/cars/stats', { headers: { 'Authorization': 'Bearer ' + token } });
+                if (r.ok) {
+                    const d = await r.json();
+                    document.getElementById('statsInfo').innerHTML = '<span class="stats-badge">[ В БАЗЕ: ' + d.total + ' АВТО ]</span>';
+                }
+            } catch { }
+        }
+
+        async function checkCar() {
+            let plate = document.getElementById('plateInput').value.trim();
+            if (!plate) { showToast('ВВЕДИТЕ НОМЕР', 'error'); return; }
+            plate = plate.toUpperCase();
+            if (!token) { showToast('ТРЕБУЕТСЯ ВХОД', 'error'); return; }
+            document.getElementById('resultContainer').classList.add('hidden');
+            document.getElementById('errorState').classList.add('hidden');
+            document.getElementById('loadingState').classList.remove('hidden');
+            try {
+                const r = await fetch(API + '/api/cars/check/' + encodeURIComponent(plate), { headers: { 'Authorization': 'Bearer ' + token } });
+                const d = await r.json();
+                document.getElementById('loadingState').classList.add('hidden');
+                if (r.ok && d.found) {
+                    document.getElementById('resultPlate').textContent = d.plate;
+                    document.getElementById('carBrand').textContent = d.brand;
+                    document.getElementById('carYear').textContent = d.year;
+                    document.getElementById('carOwners').textContent = d.owners;
+                    document.getElementById('carRestrictions').textContent = d.restrictions?.length ? d.restrictions.join(', ') : 'НЕТ';
+                    document.getElementById('carAccidents').textContent = d.accidents?.length ? d.accidents.join(', ') : 'НЕТ';
+                    const mileageEl = document.getElementById('carMileage');
+                    mileageEl.textContent = d.mileageTrust;
+                    mileageEl.style.color = d.mileageTrust === 'скручен' ? '#fa5b5b' : '#5bfa7a';
+                    document.getElementById('adviceBlock').textContent = d.advice;
+                    const badge = document.getElementById('riskBadge');
+                    if (d.restrictions?.includes('арест')) { badge.textContent = 'ВЫСОКИЙ РИСК'; badge.className = 'risk-badge high'; }
+                    else if (d.restrictions?.includes('залог') || d.mileageTrust === 'скручен' || d.accidents?.length > 0) { badge.textContent = 'СРЕДНИЙ РИСК'; badge.className = 'risk-badge medium'; }
+                    else { badge.textContent = 'НИЗКИЙ РИСК'; badge.className = 'risk-badge low'; }
+                    document.getElementById('resultContainer').classList.remove('hidden');
+                } else {
+                    document.getElementById('errorState').classList.remove('hidden');
+                }
+            } catch {
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('errorState').classList.remove('hidden');
+                showToast('ОШИБКА', 'error');
+            }
+        }
+
+        document.getElementById('loginBtn').addEventListener('click', login);
+        document.getElementById('registerBtn').addEventListener('click', register);
+        document.getElementById('checkBtn').addEventListener('click', checkCar);
+        document.getElementById('plateInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') checkCar(); });
+
+        if (token) {
+            try {
+                const payload = JSON.parse(atob(token.split('.')[1]));
+                user = { fullName: payload.unique_name || payload.nameid, email: payload.email };
+                showSearch();
+                loadStats();
+            } catch { logout(); }
+        }
+    </script>
+</body>
+</html>
